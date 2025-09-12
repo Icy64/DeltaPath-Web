@@ -8,8 +8,8 @@
     The path provided below has to start and end with a slash "/" in order for
     it to work correctly.
 
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+    For more details, see:
+    https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
 
     This is a placeholder for base href that will be replaced by the value of
     the `--base-href` argument provided to `flutter build`.
@@ -18,21 +18,72 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="Your New Bridge to Society.">
 
   <!-- iOS meta tags & icons -->
-  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="LifeBridge">
+  <meta name="apple-mobile-web-app-title" content="lifebridge">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>LifeBridge</title>
+  <!-- FIX: Add meta tags to prevent caching of the index.html file -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+
+  <title>lifebridge</title>
   <link rel="manifest" href="manifest.json">
+
+  <script>
+    // The value below is injected by flutter build, do not touch.
+    const serviceWorkerVersion = "2591316572";
+  </script>
+  <!-- This script adds the flutter initialization JS code -->
+  <script src="flutter.js" defer></script>
 </head>
 <body>
-  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    window.addEventListener('load', function(ev) {
+      // Download main.dart.js
+      _flutter.loader.loadEntrypoint({
+        serviceWorker: {
+          serviceWorkerVersion: serviceWorkerVersion,
+          // --- FIX: Add an aggressive update and reload strategy ---
+          onOpen: function(registration) {
+            // Periodically check for updates
+            setInterval(() => {
+              registration.update();
+            }, 60 * 60 * 1000); // Check every hour
+
+            // Listen for a new version waiting to be activated
+            registration.onupdatefound = function() {
+              const installingWorker = registration.installing;
+              if (installingWorker) {
+                installingWorker.onstatechange = function() {
+                  if (installingWorker.state === 'installed') {
+                    // A new version is ready, activate it now!
+                    installingWorker.postMessage({action: 'skipWaiting'});
+                  }
+                };
+              }
+            };
+          }
+        }
+      }).then(function(engineInitializer) {
+        return engineInitializer.initializeEngine();
+      }).then(function(appRunner) {
+        return appRunner.runApp();
+      });
+
+      // Listen for the controller change, which means the new service worker has taken over
+      navigator.serviceWorker.oncontrollerchange = function() {
+        // The page is now controlled by the new service worker. Reload to get the new assets.
+        window.location.reload();
+      };
+    });
+  </script>
 </body>
 </html>
